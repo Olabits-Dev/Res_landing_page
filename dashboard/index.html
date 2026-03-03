@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Dashboard Sample</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">SB</div>
+        <div class="brand__text">
+          <div class="brand__name">SeaBite Admin</div>
+          <div class="brand__sub">Dashboard UI Sample</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav__item is-active" href="#">
+          <span class="nav__dot"></span> Overview
+        </a>
+        <a class="nav__item" href="#"><span class="nav__dot"></span> Orders</a>
+        <a class="nav__item" href="#"><span class="nav__dot"></span> Inventory</a>
+        <a class="nav__item" href="#"><span class="nav__dot"></span> Customers</a>
+        <a class="nav__item" href="#"><span class="nav__dot"></span> Reports</a>
+        <a class="nav__item" href="#"><span class="nav__dot"></span> Settings</a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <div class="user">
+          <div class="user__avatar" aria-hidden="true">S</div>
+          <div class="user__meta">
+            <div class="user__name">Samuel</div>
+            <div class="user__role">Frontend Dev</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="main">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar__left">
+          <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">
+            ☰
+          </button>
+          <div>
+            <h1 class="page-title">Overview</h1>
+            <p class="page-subtitle">Track sales, orders, and inventory health.</p>
+          </div>
+        </div>
+
+        <div class="topbar__right">
+          <div class="pill">
+            <span class="pill__label">Period</span>
+            <select id="periodSelect" class="select">
+              <option value="7">Last 7 days</option>
+              <option value="14">Last 14 days</option>
+              <option value="30" selected>Last 30 days</option>
+            </select>
+          </div>
+
+          <div class="search">
+            <input id="searchInput" type="search" placeholder="Search orders, customers…" />
+            <span class="search__icon" aria-hidden="true">⌕</span>
+          </div>
+
+          <button class="btn btn--primary" id="exportBtn">Export CSV</button>
+        </div>
+      </header>
+
+      <!-- KPIs -->
+      <section class="grid kpis" aria-label="Key metrics">
+        <article class="card kpi">
+          <div class="kpi__head">
+            <span class="badge badge--blue">Revenue</span>
+            <span class="muted" id="kpiRevenueDelta">+12.4%</span>
+          </div>
+          <div class="kpi__value" id="kpiRevenue">$0</div>
+          <div class="kpi__meta muted">vs previous period</div>
+        </article>
+
+        <article class="card kpi">
+          <div class="kpi__head">
+            <span class="badge badge--green">Orders</span>
+            <span class="muted" id="kpiOrdersDelta">+0%</span>
+          </div>
+          <div class="kpi__value" id="kpiOrders">0</div>
+          <div class="kpi__meta muted">completed + pending</div>
+        </article>
+
+        <article class="card kpi">
+          <div class="kpi__head">
+            <span class="badge badge--orange">AOV</span>
+            <span class="muted" id="kpiAovDelta">+0%</span>
+          </div>
+          <div class="kpi__value" id="kpiAov">$0</div>
+          <div class="kpi__meta muted">average order value</div>
+        </article>
+
+        <article class="card kpi">
+          <div class="kpi__head">
+            <span class="badge badge--red">Low Stock</span>
+            <span class="muted" id="kpiLowStockDelta">—</span>
+          </div>
+          <div class="kpi__value" id="kpiLowStock">0</div>
+          <div class="kpi__meta muted">items below threshold</div>
+        </article>
+      </section>
+
+      <!-- Charts + Activity -->
+      <section class="grid charts" aria-label="Charts and activity">
+        <article class="card">
+          <div class="card__head">
+            <h2 class="card__title">Revenue Trend</h2>
+            <div class="segmented" role="group" aria-label="Chart mode">
+              <button class="segmented__btn is-active" data-mode="revenue">Revenue</button>
+              <button class="segmented__btn" data-mode="orders">Orders</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="trendChart" width="900" height="280" aria-label="Trend chart"></canvas>
+          </div>
+          <div class="card__foot muted">Canvas chart (no libraries) — easy to swap with Chart.js if needed.</div>
+        </article>
+
+        <article class="card">
+          <div class="card__head">
+            <h2 class="card__title">Recent Activity</h2>
+            <button class="btn btn--ghost" id="refreshActivityBtn">Refresh</button>
+          </div>
+
+          <ul class="activity" id="activityList" aria-label="Activity feed"></ul>
+        </article>
+      </section>
+
+      <!-- Orders Table -->
+      <section class="card table-card" aria-label="Orders table">
+        <div class="card__head card__head--tight">
+          <h2 class="card__title">Orders</h2>
+
+          <div class="table-controls">
+            <select id="statusFilter" class="select">
+              <option value="all" selected>All status</option>
+              <option value="paid">Paid</option>
+              <option value="pending">Pending</option>
+              <option value="refunded">Refunded</option>
+            </select>
+
+            <select id="sortSelect" class="select">
+              <option value="date_desc" selected>Sort: Date (newest)</option>
+              <option value="date_asc">Sort: Date (oldest)</option>
+              <option value="total_desc">Sort: Total (high)</option>
+              <option value="total_asc">Sort: Total (low)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap" role="region" aria-label="Scrollable table">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th class="right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <div class="muted" id="tableCount">0 orders</div>
+          <div class="pager">
+            <button class="btn btn--ghost" id="prevPage">Prev</button>
+            <span class="muted" id="pageMeta">Page 1</span>
+            <button class="btn btn--ghost" id="nextPage">Next</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
